@@ -1,40 +1,325 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rem — Tumhari Dost 💙</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rem AI 💙</title>
 <style>
-:root{--bg:#071321;--panel:#10243a;--line:#25435e;--text:#eff7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#193a59,#071321 55%);color:var(--text);font-family:system-ui,"Noto Sans Devanagari",sans-serif;min-height:100vh}
-.app{max-width:980px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;gap:14px;padding:14px;background:#10243acc;border:1px solid var(--line);border-radius:22px}
-.avatar{width:74px;height:74px;border-radius:18px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#a8e1ff,#416f9c);box-shadow:0 0 28px #65baff55}
-h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#b9d6ec;font-size:13px}.status{margin-left:auto;color:#a9e8c1;font-size:12px}
-main{flex:1;min-height:50vh;background:#0c1d30dd;border:1px solid var(--line);border-radius:22px;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:84%;padding:12px 15px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.rem{align-self:flex-start;background:#173653;border:1px solid #315a79;border-bottom-left-radius:5px}.you{align-self:flex-end;background:#315d83;border-bottom-right-radius:5px}
-.name{font-size:11px;color:#a9d9ff;margin-bottom:4px}.typing{color:#b8d7ec;font-style:italic}
-.composer{display:flex;gap:9px;background:#10243a;border:1px solid var(--line);padding:10px;border-radius:18px}
-textarea{flex:1;resize:none;min-height:48px;max-height:140px;background:transparent;border:0;outline:0;color:white;font:inherit;padding:10px}
-button{border:0;border-radius:14px;padding:0 18px;background:linear-gradient(135deg,#8bd5ff,#b8a5ff);color:#081525;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{padding:9px 12px;background:#173653;color:#d9efff;border:1px solid var(--line);font-size:12px}
-.note{color:#a9c4da;font-size:12px;text-align:center;line-height:1.5}
-@media(max-width:600px){.app{padding:10px}header{padding:11px}.avatar{width:58px;height:58px;font-size:30px}h1{font-size:19px}.msg{max-width:94%}button.send{padding:0 14px}}
-</style></head>
-<body><div class="app">
-<header><div class="avatar">💙</div><div><h1>Rem</h1><p>Tumhari caring anime dost · Hindi conversation</p></div><div class="status">● Online</div></header>
-<main id="chat" aria-live="polite"><div class="msg rem"><div class="name">Rem 💙</div><div>Namaste! Rem yahin hai. Aaj tumhara din kaisa raha? Mujhse bina jhijhak baat kar sakte ho. 😊</div></div></main>
-<div class="tools"><button id="clear" type="button">Chat saaf karo</button><button id="voice" type="button">🔊 Rem ka reply suno</button></div>
-<form class="composer" id="form"><textarea id="input" placeholder="Rem se kuch bhi kaho..." maxlength="2000" required></textarea><button class="send" id="send" type="submit">Send</button></form>
-<div class="note">Unofficial fan-made AI character inspired by Rem from Re:Zero. AI replies ke liye online connection zaroori hai.</div>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#f4f8ff;
+ font-family:system-ui,sans-serif;
+ background:radial-gradient(ellipse at 50% 15%,#254e75,#101b32 55%,#080e1b);
+}
+.app{max-width:700px;margin:auto;min-height:100vh;padding:18px;display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 4px}
+h1{margin:0;font-size:25px}
+.status{font-size:13px;color:#a9e8d0}
+.stage{
+ position:relative;width:min(100%,420px);height:490px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;
+}
+.glow{
+ position:absolute;width:300px;height:300px;border-radius:50%;
+ background:#75caff22;filter:blur(35px);
+}
+.character{
+ position:relative;width:100%;height:100%;
+ display:flex;align-items:center;justify-content:center;
+}
+#rem{
+ max-width:100%;max-height:100%;object-fit:contain;
+ filter:drop-shadow(0 15px 25px #0008);
+ animation:float 4s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-7px)}}
+.fallback{
+ position:absolute;font-size:130px;display:none;
+}
+.character.speaking #rem{animation:talkFloat .35s infinite alternate}
+@keyframes talkFloat{to{transform:translateY(-3px)}}
+
+/* Mouth animation overlay - image ke hisaab se position adjust hogi */
+.mouth{
+ display:none;position:absolute;left:50%;top:61%;
+ transform:translateX(-50%);
+ width:13px;height:5px;border-radius:50%;
+ background:#6d263c;z-index:3;
+}
+.character.speaking .mouth{
+ display:block;animation:mouthMove .19s infinite alternate;
+}
+@keyframes mouthMove{
+ from{height:3px;width:9px}
+ to{height:13px;width:15px}
+}
+.blush{
+ position:absolute;top:55%;width:28px;height:13px;
+ border-radius:50%;background:#ff779b;
+ filter:blur(8px);opacity:0;transition:.3s;
+}
+.blush.left{left:31%}.blush.right{right:31%}
+.character.shy .blush{opacity:.9}
+.character.happy .blush{opacity:.4}
+.expression{
+ position:absolute;top:12px;left:50%;transform:translateX(-50%);
+ padding:7px 15px;border:1px solid #ffffff25;
+ background:#10243acc;border-radius:30px;
+ color:#d9efff;font-size:13px;
+}
+.dialogue{
+ width:100%;min-height:80px;text-align:center;
+ padding:16px;background:#142b45c9;
+ border:1px solid #416486;border-radius:20px;
+ display:flex;align-items:center;justify-content:center;
+ line-height:1.6;color:#e9f5ff;
+}
+.controls{display:flex;gap:14px;margin:22px 0;align-items:center}
+button{
+ border:0;cursor:pointer;color:white;font-weight:700;
+}
+.mic{
+ width:78px;height:78px;border-radius:50%;
+ font-size:30px;background:linear-gradient(145deg,#69caff,#8b8aff);
+ box-shadow:0 0 30px #6abfff55;
+}
+.mic.active{background:linear-gradient(145deg,#ff739d,#b75cff);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ff739d22}}
+.stop{
+ padding:13px 18px;border-radius:15px;
+ background:#263d59;border:1px solid #46617e;
+}
+.hint{font-size:12px;color:#a9c4da;text-align:center;line-height:1.6}
+.caption{font-size:11px;color:#91b9d7;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <h1>Rem 💙</h1>
+ <div class="status" id="status">● Ready</div>
+</header>
+
+<div class="stage">
+ <div class="glow"></div>
+ <div class="character" id="character">
+  <img id="rem" src="/rem.png" alt="Rem">
+  <div class="fallback" id="fallback">💙</div>
+  <div class="mouth"></div>
+  <div class="blush left"></div>
+  <div class="blush right"></div>
+ </div>
+ <div class="expression" id="expression">😊 Rem is waiting</div>
 </div>
+
+<div class="dialogue" id="dialogue">
+ "Rem yahin hai! Aaj tum mujhse kya baat karna chahoge? 💙"
+</div>
+
+<div class="controls">
+ <button class="mic" id="mic" title="Start voice conversation">🎙️</button>
+ <button class="stop" id="stop">■ Stop</button>
+</div>
+
+<div class="hint" id="hint">
+ Mic dabao aur Rem se baat karo.<br>
+ Rem tumhari baat sunkar awaaz mein jawab degi.
+</div>
+<div class="caption">Unofficial fan-made Rem AI companion</div>
+</div>
+
 <script>
-const chat=document.querySelector('#chat'),form=document.querySelector('#form'),input=document.querySelector('#input'),send=document.querySelector('#send');let history=[];
-function add(text,who){const el=document.createElement('div');el.className='msg '+who;const n=document.createElement('div');n.className='name';n.textContent=who==='rem'?'Rem 💙':'Tum';const b=document.createElement('div');b.textContent=text;el.append(n,b);chat.append(el);chat.scrollTop=chat.scrollHeight;return el;}
-form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'you');input.value='';send.disabled=true;const wait=add('Rem soch rahi hai... 💭','rem');wait.classList.add('typing');
-try{const r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Server error');wait.classList.remove('typing');wait.lastChild.textContent=d.reply;history.push({role:'user',content:message},{role:'assistant',content:d.reply});if(history.length>16)history=history.slice(-16);}
-catch(err){wait.remove();add('Abhi connection mein dikkat aa gayi. '+err.message,'rem');}finally{send.disabled=false;input.focus();}});
-input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
-document.querySelector('#clear').onclick=()=>{history=[];chat.innerHTML='';add('Rem wapas aa gayi! Batao, kya baat karni hai? 💙','rem');};
-document.querySelector('#voice').onclick=()=>{const last=[...chat.querySelectorAll('.msg.rem')].at(-1);if(!last)return;const t=last.lastChild.textContent;if(!('speechSynthesis'in window)){alert('Browser TTS support nahi karta.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=.94;u.pitch=1.15;speechSynthesis.speak(u);};
-</script></body></html>
+const character=document.querySelector('#character');
+const dialogue=document.querySelector('#dialogue');
+const statusText=document.querySelector('#status');
+const expression=document.querySelector('#expression');
+const mic=document.querySelector('#mic');
+const hint=document.querySelector('#hint');
+
+let history=[];
+let listening=false;
+let speaking=false;
+let recognition=null;
+
+const SpeechRecognition =
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+ statusText.textContent='● Speech recognition unsupported';
+ hint.textContent='Voice recognition ke liye updated Google Chrome use karo.';
+ mic.disabled=true;
+}else{
+ recognition=new SpeechRecognition();
+ recognition.lang='hi-IN';
+ recognition.continuous=true;
+ recognition.interimResults=false;
+
+ recognition.onresult=(event)=>{
+  const result=event.results[event.results.length-1];
+  if(result.isFinal){
+   const text=result[0].transcript.trim();
+   if(text) getReply(text);
+  }
+ };
+
+ recognition.onerror=(event)=>{
+  if(event.error==='not-allowed'){
+   listening=false;
+   mic.classList.remove('active');
+   statusText.textContent='● Microphone permission needed';
+   hint.textContent='Browser settings mein microphone permission allow karo.';
+  }
+ };
+
+ recognition.onend=()=>{
+  if(listening && !speaking){
+   try{recognition.start()}catch(e){}
+  }
+ };
+}
+
+function setExpression(type,label){
+ character.classList.remove('happy','shy','sad','surprised');
+ if(type)character.classList.add(type);
+ expression.textContent=label;
+}
+
+function detectEmotion(text){
+ if(/शर्म|शरमा|प्यार|पसंद|cute|love|miss you|☺|😊/i.test(text))
+  return ['shy','🥰 Rem is blushing'];
+ if(/वाह|खुश|अच्छा|बहुत अच्छा|yay|haha|हाहा/i.test(text))
+  return ['happy','😊 Rem is happy'];
+ if(/क्या!|सच में|अरे!|हैरान/i.test(text))
+  return ['surprised','😳 Rem is surprised'];
+ if(/दुख|उदास|माफ|रोना|sad/i.test(text))
+  return ['sad','🥺 Rem is sad'];
+ return [null,'💙 Rem is talking'];
+}
+
+function setListening(){
+ if(!recognition)return;
+ try{recognition.start()}catch(e){}
+}
+
+async function getReply(message){
+ listening=false;
+ try{recognition.stop()}catch(e){}
+ speechSynthesis.cancel();
+ speaking=false;
+ character.classList.remove('speaking');
+
+ dialogue.textContent='Rem tumhari baat sun rahi hai... 💭';
+ statusText.textContent='● Thinking';
+
+ try{
+  const response=await fetch('/.netlify/functions/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message,history})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Server error');
+
+  const reply=data.reply;
+  history.push(
+   {role:'user',content:message},
+   {role:'assistant',content:reply}
+  );
+  if(history.length>16)history=history.slice(-16);
+
+  dialogue.textContent=reply;
+  speak(reply);
+ }catch(error){
+  dialogue.textContent='Gomen! Abhi connection mein dikkat aa gayi. Dobara try karoge?';
+  statusText.textContent='● Connection error';
+  setExpression('sad','🥺 Rem is sorry');
+ }
+}
+
+function speak(text){
+ if(!('speechSynthesis' in window)){
+  statusText.textContent='● Voice not supported';
+  return;
+ }
+ speechSynthesis.cancel();
+
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang='hi-IN';
+ utterance.rate=0.91;
+ utterance.pitch=1.18;
+ utterance.volume=1;
+
+ const voices=speechSynthesis.getVoices();
+ const hindiVoice=voices.find(v=>v.lang.toLowerCase()==='hi-in')
+  ||voices.find(v=>v.lang.toLowerCase().startsWith('hi'));
+ if(hindiVoice)utterance.voice=hindiVoice;
+
+ const [emotion,label]=detectEmotion(text);
+ setExpression(emotion,label);
+
+ utterance.onstart=()=>{
+  speaking=true;
+  character.classList.add('speaking');
+  statusText.textContent='● Rem is speaking';
+ };
+
+ utterance.onend=()=>{
+  speaking=false;
+  character.classList.remove('speaking');
+  statusText.textContent=listening?'● Listening':'● Ready';
+  if(listening)setListening();
+ };
+
+ utterance.onerror=()=>{
+  speaking=false;
+  character.classList.remove('speaking');
+  statusText.textContent='● Voice error';
+ };
+
+ speechSynthesis.speak(utterance);
+}
+
+mic.onclick=()=>{
+ if(!recognition)return;
+
+ if(speaking){
+  speechSynthesis.cancel();
+  speaking=false;
+  character.classList.remove('speaking');
+ }
+
+ listening=!listening;
+ mic.classList.toggle('active',listening);
+
+ if(listening){
+  statusText.textContent='● Listening to you';
+  hint.textContent='Rem sun rahi hai... Bolo! 💙';
+  setExpression(null,'👂 Rem is listening');
+  setListening();
+ }else{
+  try{recognition.stop()}catch(e){}
+  statusText.textContent='● Ready';
+  hint.textContent='Mic dabao aur phir se baat karo.';
+ }
+};
+
+document.querySelector('#stop').onclick=()=>{
+ listening=false;
+ speaking=false;
+ mic.classList.remove('active');
+ try{recognition.stop()}catch(e){}
+ speechSynthesis.cancel();
+ character.classList.remove('speaking');
+ statusText.textContent='● Paused';
+ setExpression(null,'💙 Rem is waiting');
+};
+
+document.querySelector('#rem').onerror=()=>{
+ document.querySelector('#rem').style.display='none';
+ document.querySelector('#fallback').style.display='block';
+};
+</script>
+</body>
+</html>
