@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rem — Tumhari Dost 💙</title>
+<style>
+:root{--bg:#071321;--panel:#10243a;--line:#25435e;--text:#eff7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#193a59,#071321 55%);color:var(--text);font-family:system-ui,"Noto Sans Devanagari",sans-serif;min-height:100vh}
+.app{max-width:980px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:14px;padding:14px;background:#10243acc;border:1px solid var(--line);border-radius:22px}
+.avatar{width:74px;height:74px;border-radius:18px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#a8e1ff,#416f9c);box-shadow:0 0 28px #65baff55}
+h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#b9d6ec;font-size:13px}.status{margin-left:auto;color:#a9e8c1;font-size:12px}
+main{flex:1;min-height:50vh;background:#0c1d30dd;border:1px solid var(--line);border-radius:22px;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:84%;padding:12px 15px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rem{align-self:flex-start;background:#173653;border:1px solid #315a79;border-bottom-left-radius:5px}.you{align-self:flex-end;background:#315d83;border-bottom-right-radius:5px}
+.name{font-size:11px;color:#a9d9ff;margin-bottom:4px}.typing{color:#b8d7ec;font-style:italic}
+.composer{display:flex;gap:9px;background:#10243a;border:1px solid var(--line);padding:10px;border-radius:18px}
+textarea{flex:1;resize:none;min-height:48px;max-height:140px;background:transparent;border:0;outline:0;color:white;font:inherit;padding:10px}
+button{border:0;border-radius:14px;padding:0 18px;background:linear-gradient(135deg,#8bd5ff,#b8a5ff);color:#081525;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{padding:9px 12px;background:#173653;color:#d9efff;border:1px solid var(--line);font-size:12px}
+.note{color:#a9c4da;font-size:12px;text-align:center;line-height:1.5}
+@media(max-width:600px){.app{padding:10px}header{padding:11px}.avatar{width:58px;height:58px;font-size:30px}h1{font-size:19px}.msg{max-width:94%}button.send{padding:0 14px}}
+</style></head>
+<body><div class="app">
+<header><div class="avatar">💙</div><div><h1>Rem</h1><p>Tumhari caring anime dost · Hindi conversation</p></div><div class="status">● Online</div></header>
+<main id="chat" aria-live="polite"><div class="msg rem"><div class="name">Rem 💙</div><div>Namaste! Rem yahin hai. Aaj tumhara din kaisa raha? Mujhse bina jhijhak baat kar sakte ho. 😊</div></div></main>
+<div class="tools"><button id="clear" type="button">Chat saaf karo</button><button id="voice" type="button">🔊 Rem ka reply suno</button></div>
+<form class="composer" id="form"><textarea id="input" placeholder="Rem se kuch bhi kaho..." maxlength="2000" required></textarea><button class="send" id="send" type="submit">Send</button></form>
+<div class="note">Unofficial fan-made AI character inspired by Rem from Re:Zero. AI replies ke liye online connection zaroori hai.</div>
+</div>
+<script>
+const chat=document.querySelector('#chat'),form=document.querySelector('#form'),input=document.querySelector('#input'),send=document.querySelector('#send');let history=[];
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;const n=document.createElement('div');n.className='name';n.textContent=who==='rem'?'Rem 💙':'Tum';const b=document.createElement('div');b.textContent=text;el.append(n,b);chat.append(el);chat.scrollTop=chat.scrollHeight;return el;}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'you');input.value='';send.disabled=true;const wait=add('Rem soch rahi hai... 💭','rem');wait.classList.add('typing');
+try{const r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Server error');wait.classList.remove('typing');wait.lastChild.textContent=d.reply;history.push({role:'user',content:message},{role:'assistant',content:d.reply});if(history.length>16)history=history.slice(-16);}
+catch(err){wait.remove();add('Abhi connection mein dikkat aa gayi. '+err.message,'rem');}finally{send.disabled=false;input.focus();}});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+document.querySelector('#clear').onclick=()=>{history=[];chat.innerHTML='';add('Rem wapas aa gayi! Batao, kya baat karni hai? 💙','rem');};
+document.querySelector('#voice').onclick=()=>{const last=[...chat.querySelectorAll('.msg.rem')].at(-1);if(!last)return;const t=last.lastChild.textContent;if(!('speechSynthesis'in window)){alert('Browser TTS support nahi karta.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=.94;u.pitch=1.15;speechSynthesis.speak(u);};
+</script></body></html>

@@ -1,0 +1,43 @@
+REM AI — NETLIFY DEPLOY GUIDE (Hindi)
+
+IS PROJECT KO NETLIFY PAR DEPLOY KARNE KE LIYE GITHUB CONNECT KARNA HOGA.
+Sirf index.html ko Netlify Drop par drag karne se serverless AI function deploy nahi hoga.
+
+1) ZIP extract karo.
+2) GitHub.com par login/create account karo.
+3) New repository banao, naam: rem-ai-chat (Public ya Private).
+4) Is folder ki saari files/folders repository mein upload karo:
+   - public/index.html
+   - netlify/functions/chat.mjs
+   - package.json
+   - netlify.toml
+   - .gitignore
+   Folder structure same rehna chahiye.
+5) Netlify.com > Add new project > Import an existing project > GitHub.
+6) rem-ai-chat repository select karo. Build command blank chhodo; Publish directory "public".
+   netlify.toml mein ye settings pehle se hain.
+7) Deploy project.
+8) Netlify dashboard > Site configuration (ya Project configuration) > Environment variables.
+   Add variable:
+   Key: OPENAI_API_KEY
+   Value: tumhari OpenAI API key
+   Optional:
+   Key: OPENAI_MODEL
+   Value: gpt-4.1-mini
+9) Save karo, phir Deploys tab > Trigger deploy > Deploy site.
+10) Site URL kholo. Rem chat karegi.
+
+API KEY SECURITY:
+- API key sirf Netlify environment variable mein rakho.
+- index.html/GitHub mein kabhi API key paste mat karna.
+- API key kisi ko share mat karna.
+- OpenAI API billing alag hoti hai; ChatGPT Free/Plus subscription se API usage included nahi hota.
+- Public share karne se pehle OpenAI usage limits/budget set karo. Is basic demo mein user login/strong abuse protection nahi hai; public site par misuse ho sakta hai.
+- Browser refresh par chat history reset hoti hai.
+- Voice button device ke Hindi text-to-speech voice par depend karta hai.
+
+AGAR ERROR AAYE:
+- Netlify deploy log mein function bundle/dependency error check karo.
+- Netlify environment variables mein OPENAI_API_KEY spelling check karo.
+- Env var save karne ke baad redeploy zaroor karo.
+- Netlify > Functions > chat > logs mein error dekho.
